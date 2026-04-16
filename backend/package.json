@@ -9,7 +9,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fastify/cors": "^9.0.1",
+    "@fastify/cors": "^10.0.0",
     "@vot.js/node": "^2.4.12",
     "@vot.js/shared": "^2.4.12",
     "fastify": "^5.3.2"
