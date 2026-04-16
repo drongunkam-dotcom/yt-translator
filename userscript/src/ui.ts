@@ -1,6 +1,6 @@
 export type UIState = 'idle' | 'loading' | 'ready' | 'error'
 
-export interface UICallbacks {
+export interface UIOptions {
   onTranslate?: () => void
   onDisable?: () => void
   onRetry?: () => void
@@ -10,6 +10,9 @@ export interface UICallbacks {
 let strip: HTMLDivElement | null = null
 
 export function injectStrip(onTranslate: () => void): void {
+  const anchor = document.querySelector<HTMLElement>('#player, #movie_player')
+  if (!anchor) throw new Error('YouTube player не найден')
+
   strip = document.createElement('div')
   strip.id = 'yt-translator-strip'
   strip.style.cssText = [
@@ -26,14 +29,12 @@ export function injectStrip(onTranslate: () => void): void {
     'width:100%',
   ].join(';')
 
-  const anchor = document.querySelector<HTMLElement>('#player, #movie_player')
-  if (!anchor) throw new Error('YouTube player не найден')
   anchor.insertAdjacentElement('afterend', strip)
 
   renderState('idle', { onTranslate })
 }
 
-export function renderState(state: UIState, opts: UICallbacks = {}): void {
+export function renderState(state: UIState, opts: UIOptions = {}): void {
   if (!strip) return
   strip.innerHTML = ''
 

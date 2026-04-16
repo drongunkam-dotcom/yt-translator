@@ -28,6 +28,13 @@ describe('ui', () => {
     expect(strip.textContent).toContain('42')
   })
 
+  it('renderState loading без remainingTime показывает общий текст', () => {
+    injectStrip(() => {})
+    renderState('loading', {})
+    const strip = document.getElementById('yt-translator-strip')!
+    expect(strip.textContent).toContain('Переводим')
+  })
+
   it('renderState ready показывает статус дубляжа', () => {
     injectStrip(() => {})
     renderState('ready', { onDisable: () => {} })
