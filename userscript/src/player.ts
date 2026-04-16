@@ -5,6 +5,8 @@ let audio: HTMLAudioElement | null = null
 let driftTimer: ReturnType<typeof setInterval> | null = null
 
 export function createAudioPlayer(audioUrl: string): void {
+  if (audio) destroyAudioPlayer()
+
   audio = new Audio(audioUrl)
   audio.volume = 1.0
 
@@ -20,7 +22,7 @@ export function createAudioPlayer(audioUrl: string): void {
 }
 
 export function destroyAudioPlayer(): void {
-  const video = document.querySelector<HTMLVideoElement>('video')
+  const video = findVideo()
   if (video) {
     video.removeEventListener('play', onPlay)
     video.removeEventListener('pause', onPause)
@@ -71,8 +73,12 @@ function correctDrift(): void {
   }
 }
 
+function findVideo(): HTMLVideoElement | null {
+  return document.querySelector<HTMLVideoElement>('video')
+}
+
 function getVideo(): HTMLVideoElement {
-  const v = document.querySelector<HTMLVideoElement>('video')
-  if (!v) throw new Error('YouTube video элемент не найден')
+  const v = findVideo()
+  if (!v) throw new Error('YouTube video element not found')
   return v
 }
