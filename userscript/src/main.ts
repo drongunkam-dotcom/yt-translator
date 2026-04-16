@@ -34,7 +34,14 @@ async function startTranslation(): Promise<void> {
   }
 }
 
-function pollStatus(jobId: string, videoId: string): void {
+const MAX_POLL_ATTEMPTS = 40
+
+function pollStatus(jobId: string, videoId: string, attempt = 0): void {
+  if (attempt >= MAX_POLL_ATTEMPTS) {
+    renderState('error', { onRetry: startTranslation })
+    return
+  }
+
   pollingTimer = setTimeout(async () => {
     try {
       const res = await getStatus(jobId)
@@ -50,7 +57,7 @@ function pollStatus(jobId: string, videoId: string): void {
       }
 
       renderState('loading', { remainingTime: res.remainingTime })
-      pollStatus(jobId, videoId)
+      pollStatus(jobId, videoId, attempt + 1)
     } catch {
       renderState('error', { onRetry: startTranslation })
     }
@@ -82,13 +89,17 @@ function init(): void {
   }
 }
 
-function onNavigate(): void {
+function onNavigate(_newUrl: string): void {
   stopPolling()
   destroyAudioPlayer()
   removeStrip()
 
   const videoId = getVideoId()
-  if (videoId && videoId !== currentVideoId) {
+  if (!videoId) {
+    currentVideoId = null
+    return
+  }
+  if (videoId !== currentVideoId) {
     setTimeout(init, 500)
   }
 }
