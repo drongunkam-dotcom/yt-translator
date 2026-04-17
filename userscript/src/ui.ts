@@ -10,7 +10,7 @@ export interface UIOptions {
 let strip: HTMLDivElement | null = null
 
 export function injectStrip(onTranslate: () => void): void {
-  const anchor = document.querySelector<HTMLElement>('#player, #movie_player')
+  const anchor = document.querySelector<HTMLElement>('#below, #primary-inner')
   if (!anchor) throw new Error('YouTube player не найден')
 
   strip = document.createElement('div')
@@ -21,7 +21,7 @@ export function injectStrip(onTranslate: () => void): void {
     'gap:12px',
     'padding:8px 16px',
     'background:#0f0f0f',
-    'border-top:1px solid #272727',
+    'border-bottom:1px solid #272727',
     'font-family:Roboto,Arial,sans-serif',
     'font-size:14px',
     'color:#fff',
@@ -29,14 +29,14 @@ export function injectStrip(onTranslate: () => void): void {
     'width:100%',
   ].join(';')
 
-  anchor.insertAdjacentElement('afterend', strip)
+  anchor.insertAdjacentElement('beforebegin', strip)
 
   renderState('idle', { onTranslate })
 }
 
 export function renderState(state: UIState, opts: UIOptions = {}): void {
   if (!strip) return
-  strip.innerHTML = ''
+  strip.replaceChildren()
 
   if (state === 'idle') {
     const btn = makeButton('Перевести на русский', '#ff0000', opts.onTranslate)
